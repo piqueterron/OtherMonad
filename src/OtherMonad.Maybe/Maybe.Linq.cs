@@ -66,6 +66,14 @@ public static partial class Maybe
         ArgumentNullException.ThrowIfNull(collectionSelector);
         ArgumentNullException.ThrowIfNull(resultSelector);
 
-        return source.Bind(value => collectionSelector(value).Map(collection => resultSelector(value, collection)));
+        if (!source.HasValue)
+            return Maybe<TResult>.None;
+
+        var value = source.Value;
+        var collection = collectionSelector(value);
+
+        return collection.HasValue
+            ? resultSelector(value, collection.Value)
+            : Maybe<TResult>.None;
     }
 }

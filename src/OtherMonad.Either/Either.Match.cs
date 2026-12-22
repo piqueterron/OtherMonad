@@ -70,7 +70,7 @@ public static partial class Either
 
         try
         {
-            return await source.Match(left, right, cancellation);
+            return await source.Match(left, right, cancellation).ConfigureAwait(false);
         }
         catch (Exception)
         {
@@ -100,6 +100,35 @@ public static partial class Either
         try
         {
             return source.Match(left, right);
+        }
+        catch (Exception)
+        {
+            return @default;
+        }
+    }
+
+    /// <summary>
+    /// <para>Same as <see cref="TryMatch{TLeft,TRight,TResult}(IEither{TLeft,TRight},Func{TLeft,TResult},Func{TRight,TResult},TResult)"/>
+    /// for a concrete <see cref="Either{TLeft,TRight}"/>. The state is read from the struct, so the value is not boxed.</para>
+    /// </summary>
+    /// <typeparam name="TLeft">The failure/error type.</typeparam>
+    /// <typeparam name="TRight">The success type.</typeparam>
+    /// <typeparam name="TResult">The type of the value returned by the selector.</typeparam>
+    /// <param name="source">The Either instance to evaluate.</param>
+    /// <param name="left">Function invoked when in the Left (failure) state.</param>
+    /// <param name="right">Function invoked when in the Right (success) state.</param>
+    /// <param name="default">Value returned when a function is <see langword="null"/> or throws.</param>
+    /// <returns><typeparamref name="TResult"/></returns>
+    public static TResult TryMatch<TLeft, TRight, TResult>(this Either<TLeft, TRight> source, Func<TLeft, TResult> left, Func<TRight, TResult> right, TResult @default = default!)
+    {
+        if (left is null || right is null)
+        {
+            return @default;
+        }
+
+        try
+        {
+            return source.IsLeft ? left(source.Left) : right(source.Right);
         }
         catch (Exception)
         {

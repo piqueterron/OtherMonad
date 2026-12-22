@@ -62,6 +62,14 @@ public static partial class Result
         ArgumentNullException.ThrowIfNull(collectionSelector);
         ArgumentNullException.ThrowIfNull(resultSelector);
 
-        return source.Bind(value => collectionSelector(value).Map(collection => resultSelector(value, collection)));
+        if (!source.IsOk)
+            return Result<TResult>.Create.Err(source.Error);
+
+        var value = source.Value;
+        var collection = collectionSelector(value);
+
+        return collection.IsOk
+            ? Result<TResult>.Create.Ok(resultSelector(value, collection.Value))
+            : Result<TResult>.Create.Err(collection.Error);
     }
 }

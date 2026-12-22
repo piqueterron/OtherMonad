@@ -69,6 +69,14 @@ public static partial class Either
         ArgumentNullException.ThrowIfNull(collectionSelector);
         ArgumentNullException.ThrowIfNull(resultSelector);
 
-        return source.Bind(right => collectionSelector(right).Map(collection => resultSelector(right, collection)));
+        if (source.IsLeft)
+            return Either<TLeft, TResult>.Create.Left(source.Left);
+
+        var right = source.Right;
+        var collection = collectionSelector(right);
+
+        return collection.IsLeft
+            ? Either<TLeft, TResult>.Create.Left(collection.Left)
+            : Either<TLeft, TResult>.Create.Right(resultSelector(right, collection.Right));
     }
 }

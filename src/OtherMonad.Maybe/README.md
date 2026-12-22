@@ -202,7 +202,10 @@ Maybe<string> lastName = "Lovelace".Wrap();
 Maybe<string> missingName = Maybe<string>.None;
 
 Maybe<string> fullName = firstName.Combine(lastName, (f, l) => $"{f} {l}");
-Maybe<string> fallbackName = firstName.TryCombine(missingName, (f, l) => $"{f} {l}", () => "Unknown User");
+Maybe<string> fallbackName = firstName.TryCombine(
+    missingName,
+    (f, l) => $"{f} {l}",
+    () => "Unknown User"); // None: a missing value returns None; the default factory only runs when the selector throws
 ```
 
 ## Advanced Scenarios

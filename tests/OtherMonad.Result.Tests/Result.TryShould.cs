@@ -69,7 +69,9 @@ public class ResultTryShould
     [Fact]
     public async Task GivenNonThrowingAsyncFactoryWhenTryReturnOk()
     {
-        var result = await Result.Try((ct) => Task.FromResult(99));
+        var result = await Result.Try(
+            (ct) => Task.FromResult(99),
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsOk);
         Assert.Equal(99, result.Value);
@@ -78,11 +80,9 @@ public class ResultTryShould
     [Fact]
     public async Task GivenThrowingAsyncFactoryWhenTryReturnErr()
     {
-        var result = await Result.Try<int>(async (ct) =>
-        {
-            await Task.Delay(1, ct);
-            throw new InvalidOperationException("async boom");
-        });
+        var result = await Result.Try<int>(
+            (ct) => Task.FromException<int>(new InvalidOperationException("async boom")),
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsErr);
         Assert.IsType<InvalidOperationException>(result.Error);
@@ -93,7 +93,9 @@ public class ResultTryShould
     public async Task GivenNullAsyncFactoryWhenTryThrowsArgumentNullException()
     {
         await Assert.ThrowsAsync<ArgumentNullException>(() =>
-            Result.Try((Func<CancellationToken, Task<int>>)null!));
+            Result.Try(
+                (Func<CancellationToken, Task<int>>)null!,
+                TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -115,7 +117,9 @@ public class ResultTryShould
     [Fact]
     public async Task GivenAsyncFactoryReturningStringWhenTryReturnOkWithString()
     {
-        var result = await Result.Try(ct => Task.FromResult("async-result"), CancellationToken.None);
+        var result = await Result.Try(
+            ct => Task.FromResult("async-result"),
+            TestContext.Current.CancellationToken);
 
         Assert.True(result.IsOk);
         Assert.Equal("async-result", result.Value);

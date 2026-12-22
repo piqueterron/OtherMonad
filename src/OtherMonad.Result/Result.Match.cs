@@ -69,6 +69,38 @@ public static partial class Result
     }
 
     /// <summary>
+    /// <para>Same as <see cref="TryMatch{T,TResult}(IResult{T},Func{Exception,TResult},Func{T,TResult},TResult)"/>
+    /// for a concrete <see cref="Result{T}"/>. The state is read from the struct, so the value is not boxed.</para>
+    /// </summary>
+    /// <typeparam name="T">The success type.</typeparam>
+    /// <typeparam name="TResult">The type of the value returned by the selector.</typeparam>
+    /// <param name="source">The Result instance to evaluate.</param>
+    /// <param name="onErr">Function invoked when in the Err (failure) state.</param>
+    /// <param name="onOk">Function invoked when in the Ok (success) state.</param>
+    /// <param name="default">Value returned when a function is <see langword="null"/> or throws.</param>
+    /// <returns><typeparamref name="TResult"/></returns>
+    public static TResult TryMatch<T, TResult>(
+        this Result<T> source,
+        Func<Exception, TResult> onErr,
+        Func<T, TResult> onOk,
+        TResult @default = default!)
+    {
+        if (onErr is null || onOk is null)
+        {
+            return @default;
+        }
+
+        try
+        {
+            return source.IsErr ? onErr(source.Error) : onOk(source.Value);
+        }
+        catch (Exception)
+        {
+            return @default;
+        }
+    }
+
+    /// <summary>
     /// <para>Same as <see cref="Match{T,TResult}(IResult{T},Func{Exception,CancellationToken,Task{TResult}},Func{T,CancellationToken,Task{TResult}},CancellationToken)"/>
     /// but silently returns <paramref name="default"/> if either function is <see langword="null"/> or throws.</para>
     /// </summary>

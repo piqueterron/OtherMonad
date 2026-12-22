@@ -504,6 +504,401 @@ public class MaybeCombineShould
         Assert.Equal(expected, result.Value);
     }
 
+    [Fact]
+    public void GivenNullSelectorWhenCombineThrowArgumentNullException()
+    {
+        Maybe<int> source = 1;
+        Maybe<int> other = 2;
+
+        Assert.Throws<ArgumentNullException>(() => source.Combine(other, (Func<int, int, int>)null!));
+    }
+
+    [Fact]
+    public void GivenNullSelectorWhenTryCombineThrowArgumentNullException()
+    {
+        Maybe<int> source = 1;
+        Maybe<int> other = 2;
+
+        Assert.Throws<ArgumentNullException>(() => source.TryCombine(other, (Func<int, int, int>)null!, () => 0));
+    }
+
+    [Fact]
+    public void GivenNullDefaultValueFactoryWhenTryCombineThrowArgumentNullException()
+    {
+        Maybe<int> source = 1;
+        Maybe<int> other = 2;
+
+        Assert.Throws<ArgumentNullException>(() => source.TryCombine(other, (left, right) => left + right, (Func<int>)null!));
+    }
+
+    [Fact]
+    public void GivenNullSourceWhenCombineDeferWithDeferredSourceAndValueThrowArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(() => ((Deferred<Maybe<int>>)null!).CombineDefer((Maybe<string>)"right", (left, right) => left));
+    }
+
+    [Fact]
+    public void GivenNullSelectorWhenCombineDeferWithDeferredSourceAndValueThrowArgumentNullException()
+    {
+        Deferred<Maybe<int>> source = () => 1;
+
+        Assert.Throws<ArgumentNullException>(() => source.CombineDefer((Maybe<string>)"right", (Func<int, string, int>)null!));
+    }
+
+    [Fact]
+    public void GivenNullSourceWhenCombineDeferWithDeferredSourcesThrowArgumentNullException()
+    {
+        Deferred<Maybe<string>> other = () => "right";
+
+        Assert.Throws<ArgumentNullException>(() => ((Deferred<Maybe<int>>)null!).CombineDefer(other, (left, right) => left));
+    }
+
+    [Fact]
+    public void GivenNullOtherWhenCombineDeferWithDeferredSourcesThrowArgumentNullException()
+    {
+        Deferred<Maybe<int>> source = () => 1;
+
+        Assert.Throws<ArgumentNullException>(() => source.CombineDefer((Deferred<Maybe<string>>)null!, (left, right) => left));
+    }
+
+    [Fact]
+    public void GivenNullSelectorWhenCombineDeferWithDeferredSourcesThrowArgumentNullException()
+    {
+        Deferred<Maybe<int>> source = () => 1;
+        Deferred<Maybe<string>> other = () => "right";
+
+        Assert.Throws<ArgumentNullException>(() => source.CombineDefer(other, (Func<int, string, int>)null!));
+    }
+
+    [Fact]
+    public void GivenNullSourceWhenCombineDeferWithDeferredTaskSourceAndValueThrowArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(() => ((DeferredTask<Maybe<int>>)null!).CombineDefer(
+            (Maybe<string>)"right",
+            (left, right, cancellation) => Task.FromResult(left),
+            TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void GivenNullSelectorWhenCombineDeferWithDeferredTaskSourceAndValueThrowArgumentNullException()
+    {
+        DeferredTask<Maybe<int>> source = () => Task.FromResult<Maybe<int>>(1);
+
+        Assert.Throws<ArgumentNullException>(() => source.CombineDefer(
+            (Maybe<string>)"right",
+            (Func<int, string, CancellationToken, Task<int>>)null!,
+            TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void GivenNullSourceWhenCombineDeferWithDeferredTaskSourcesThrowArgumentNullException()
+    {
+        DeferredTask<Maybe<string>> other = () => Task.FromResult<Maybe<string>>("right");
+
+        Assert.Throws<ArgumentNullException>(() => ((DeferredTask<Maybe<int>>)null!).CombineDefer(
+            other,
+            (left, right, cancellation) => Task.FromResult(left),
+            TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void GivenNullOtherWhenCombineDeferWithDeferredTaskSourcesThrowArgumentNullException()
+    {
+        DeferredTask<Maybe<int>> source = () => Task.FromResult<Maybe<int>>(1);
+
+        Assert.Throws<ArgumentNullException>(() => source.CombineDefer(
+            (DeferredTask<Maybe<string>>)null!,
+            (left, right, cancellation) => Task.FromResult(left),
+            TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void GivenNullSelectorWhenCombineDeferWithDeferredTaskSourcesThrowArgumentNullException()
+    {
+        DeferredTask<Maybe<int>> source = () => Task.FromResult<Maybe<int>>(1);
+        DeferredTask<Maybe<string>> other = () => Task.FromResult<Maybe<string>>("right");
+
+        Assert.Throws<ArgumentNullException>(() => source.CombineDefer(
+            other,
+            (Func<int, string, CancellationToken, Task<int>>)null!,
+            TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void GivenNullSourceWhenTryCombineDeferWithDeferredSourceAndValueThrowArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(() => ((Deferred<Maybe<int>>)null!).TryCombineDefer(
+            (Maybe<string>)"right", (left, right) => left, () => 0));
+    }
+
+    [Fact]
+    public void GivenNullSelectorWhenTryCombineDeferWithDeferredSourceAndValueThrowArgumentNullException()
+    {
+        Deferred<Maybe<int>> source = () => 1;
+
+        Assert.Throws<ArgumentNullException>(() => source.TryCombineDefer(
+            (Maybe<string>)"right", (Func<int, string, int>)null!, () => 0));
+    }
+
+    [Fact]
+    public void GivenNullDefaultValueFactoryWhenTryCombineDeferWithDeferredSourceAndValueThrowArgumentNullException()
+    {
+        Deferred<Maybe<int>> source = () => 1;
+
+        Assert.Throws<ArgumentNullException>(() => source.TryCombineDefer(
+            (Maybe<string>)"right", (left, right) => left, (Func<int>)null!));
+    }
+
+    [Fact]
+    public void GivenNullSourceWhenTryCombineDeferWithDeferredSourcesThrowArgumentNullException()
+    {
+        Deferred<Maybe<string>> other = () => "right";
+
+        Assert.Throws<ArgumentNullException>(() => ((Deferred<Maybe<int>>)null!).TryCombineDefer(
+            other, (left, right) => left, () => 0));
+    }
+
+    [Fact]
+    public void GivenNullOtherWhenTryCombineDeferWithDeferredSourcesThrowArgumentNullException()
+    {
+        Deferred<Maybe<int>> source = () => 1;
+
+        Assert.Throws<ArgumentNullException>(() => source.TryCombineDefer(
+            (Deferred<Maybe<string>>)null!, (left, right) => left, () => 0));
+    }
+
+    [Fact]
+    public void GivenNullSelectorWhenTryCombineDeferWithDeferredSourcesThrowArgumentNullException()
+    {
+        Deferred<Maybe<int>> source = () => 1;
+        Deferred<Maybe<string>> other = () => "right";
+
+        Assert.Throws<ArgumentNullException>(() => source.TryCombineDefer(
+            other, (Func<int, string, int>)null!, () => 0));
+    }
+
+    [Fact]
+    public void GivenNullDefaultValueFactoryWhenTryCombineDeferWithDeferredSourcesThrowArgumentNullException()
+    {
+        Deferred<Maybe<int>> source = () => 1;
+        Deferred<Maybe<string>> other = () => "right";
+
+        Assert.Throws<ArgumentNullException>(() => source.TryCombineDefer(
+            other, (left, right) => left, (Func<int>)null!));
+    }
+
+    [Fact]
+    public void GivenNullSourceWhenTryCombineDeferWithDeferredTaskSourceAndValueThrowArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(() => ((DeferredTask<Maybe<int>>)null!).TryCombineDefer(
+            (Maybe<string>)"right",
+            (left, right, cancellation) => Task.FromResult(left),
+            () => Task.FromResult(0),
+            TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void GivenNullSelectorWhenTryCombineDeferWithDeferredTaskSourceAndValueThrowArgumentNullException()
+    {
+        DeferredTask<Maybe<int>> source = () => Task.FromResult<Maybe<int>>(1);
+
+        Assert.Throws<ArgumentNullException>(() => source.TryCombineDefer(
+            (Maybe<string>)"right",
+            (Func<int, string, CancellationToken, Task<int>>)null!,
+            () => Task.FromResult(0),
+            TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void GivenNullDefaultValueFactoryWhenTryCombineDeferWithDeferredTaskSourceAndValueThrowArgumentNullException()
+    {
+        DeferredTask<Maybe<int>> source = () => Task.FromResult<Maybe<int>>(1);
+
+        Assert.Throws<ArgumentNullException>(() => source.TryCombineDefer(
+            (Maybe<string>)"right",
+            (left, right, cancellation) => Task.FromResult(left),
+            (Func<Task<int>>)null!,
+            TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void GivenNullSourceWhenTryCombineDeferWithDeferredTaskSourcesThrowArgumentNullException()
+    {
+        DeferredTask<Maybe<string>> other = () => Task.FromResult<Maybe<string>>("right");
+
+        Assert.Throws<ArgumentNullException>(() => ((DeferredTask<Maybe<int>>)null!).TryCombineDefer(
+            other,
+            (left, right, cancellation) => Task.FromResult(left),
+            () => Task.FromResult(0),
+            TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void GivenNullOtherWhenTryCombineDeferWithDeferredTaskSourcesThrowArgumentNullException()
+    {
+        DeferredTask<Maybe<int>> source = () => Task.FromResult<Maybe<int>>(1);
+
+        Assert.Throws<ArgumentNullException>(() => source.TryCombineDefer(
+            (DeferredTask<Maybe<string>>)null!,
+            (left, right, cancellation) => Task.FromResult(left),
+            () => Task.FromResult(0),
+            TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void GivenNullSelectorWhenTryCombineDeferWithDeferredTaskSourcesThrowArgumentNullException()
+    {
+        DeferredTask<Maybe<int>> source = () => Task.FromResult<Maybe<int>>(1);
+        DeferredTask<Maybe<string>> other = () => Task.FromResult<Maybe<string>>("right");
+
+        Assert.Throws<ArgumentNullException>(() => source.TryCombineDefer(
+            other,
+            (Func<int, string, CancellationToken, Task<int>>)null!,
+            () => Task.FromResult(0),
+            TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void GivenNullDefaultValueFactoryWhenTryCombineDeferWithDeferredTaskSourcesThrowArgumentNullException()
+    {
+        DeferredTask<Maybe<int>> source = () => Task.FromResult<Maybe<int>>(1);
+        DeferredTask<Maybe<string>> other = () => Task.FromResult<Maybe<string>>("right");
+
+        Assert.Throws<ArgumentNullException>(() => source.TryCombineDefer(
+            other,
+            (left, right, cancellation) => Task.FromResult(left),
+            (Func<Task<int>>)null!,
+            TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void GivenValueWhenTryCombineReturnComposedValue()
+    {
+        Maybe<int> source = 2;
+        Maybe<int> other = 3;
+
+        var result = source.TryCombine(other, (left, right) => left + right, () => -1);
+
+        Assert.True(result.HasValue);
+        Assert.Equal(5, result.Value);
+    }
+
+    [Fact]
+    public void GivenNoneWhenTryCombineReturnNoneAndDoNotInvokeDefaultValueFactory()
+    {
+        var source = Maybe<int>.None;
+        Maybe<int> other = 3;
+        var defaultValueFactoryInvoked = false;
+
+        var result = source.TryCombine(other, (left, right) => left + right, () =>
+        {
+            defaultValueFactoryInvoked = true;
+            return -1;
+        });
+
+        Assert.False(result.HasValue);
+        Assert.Equal(Maybe<int>.None, result);
+        Assert.False(defaultValueFactoryInvoked);
+    }
+
+    [Fact]
+    public void GivenNoneWhenTryCombineDeferReturnNoneAndDoNotInvokeDefaultValueFactory()
+    {
+        Deferred<Maybe<int>> source = () => Maybe<int>.None;
+        Maybe<int> other = 3;
+        var defaultValueFactoryInvoked = false;
+
+        var result = source.TryCombineDefer(other, (left, right) => left + right, () =>
+        {
+            defaultValueFactoryInvoked = true;
+            return -1;
+        })();
+
+        Assert.False(result.HasValue);
+        Assert.Equal(Maybe<int>.None, result);
+        Assert.False(defaultValueFactoryInvoked);
+    }
+
+    [Fact]
+    public async Task GivenNoneWhenTryCombineDeferAsyncReturnNoneAndDoNotInvokeDefaultValueFactory()
+    {
+        DeferredTask<Maybe<int>> source = () => Task.FromResult(Maybe<int>.None);
+        Maybe<int> other = 3;
+        var defaultValueFactoryInvoked = false;
+
+        var result = await source.TryCombineDefer(
+            other,
+            (left, right, cancellation) => Task.FromResult(left + right),
+            () =>
+            {
+                defaultValueFactoryInvoked = true;
+                return Task.FromResult(-1);
+            },
+            TestContext.Current.CancellationToken)();
+
+        Assert.False(result.HasValue);
+        Assert.Equal(Maybe<int>.None, result);
+        Assert.False(defaultValueFactoryInvoked);
+    }
+
+    [Fact]
+    public void GivenNoneLeftOperandWhenCombineDeferDoNotInvokeRightOperand()
+    {
+        Deferred<Maybe<int>> left = () => Maybe<int>.None;
+        var rightInvocations = 0;
+        Deferred<Maybe<int>> right = () =>
+        {
+            rightInvocations++;
+            return 2;
+        };
+
+        var result = left.CombineDefer(right, (leftValue, rightValue) => leftValue + rightValue)();
+
+        Assert.Equal(0, rightInvocations);
+        Assert.Equal(Maybe<int>.None, result);
+    }
+
+    [Fact]
+    public async Task GivenNoneLeftOperandWhenCombineDeferAsyncDoNotInvokeRightOperand()
+    {
+        DeferredTask<Maybe<int>> left = () => Task.FromResult(Maybe<int>.None);
+        var rightInvocations = 0;
+        DeferredTask<Maybe<int>> right = () =>
+        {
+            rightInvocations++;
+            return Task.FromResult<Maybe<int>>(2);
+        };
+
+        var result = await left.CombineDefer(
+            right,
+            (leftValue, rightValue, cancellation) => Task.FromResult(leftValue + rightValue),
+            TestContext.Current.CancellationToken)();
+
+        Assert.Equal(0, rightInvocations);
+        Assert.Equal(Maybe<int>.None, result);
+    }
+
+    [Fact]
+    public void GivenLeftAndRightValuesWhenCombineDeferInvokeLeftBeforeRightOperand()
+    {
+        var invocationOrder = new List<string>();
+        Deferred<Maybe<int>> left = () =>
+        {
+            invocationOrder.Add("left");
+            return 1;
+        };
+        Deferred<Maybe<int>> right = () =>
+        {
+            invocationOrder.Add("right");
+            return 2;
+        };
+
+        var result = left.CombineDefer(right, (leftValue, rightValue) => leftValue + rightValue)();
+
+        Assert.Equal(new[] { "left", "right" }, invocationOrder);
+        Assert.Equal(3, result.Value);
+    }
+
     public struct DummyStruct : IEquatable<DummyStruct>
     {
         public int Id { get; set; }

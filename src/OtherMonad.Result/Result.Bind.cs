@@ -10,9 +10,6 @@ public static partial class Result
     /// obtaining a new <see cref="Result{TResult}"/>. If in the Err (failure) state,
     /// propagates the exception unchanged.
     /// </summary>
-    /// <remarks>
-    /// Delegates to <see cref="Either.Bind{TLeft,TRight,TResult}(Either{TLeft,TRight},Func{TRight,Either{TLeft,TResult}})"/>.
-    /// </remarks>
     /// <typeparam name="T">The success type of the source.</typeparam>
     /// <typeparam name="TResult">The success type of the result.</typeparam>
     /// <param name="source">The Result instance to bind.</param>
@@ -25,7 +22,9 @@ public static partial class Result
     {
         ArgumentNullException.ThrowIfNull(selector);
 
-        return ((Either<Exception, T>)source).Bind(v => (Either<Exception, TResult>)selector(v));
+        return source.IsOk
+            ? selector(source.Value)
+            : Result<TResult>.Create.Err(source.Error);
     }
 
     /// <summary>
@@ -47,9 +46,9 @@ public static partial class Result
     {
         ArgumentNullException.ThrowIfNull(selector);
 
-        return await ((Either<Exception, T>)source).Bind(
-            async (v, ct) => (Either<Exception, TResult>)await selector(v, ct).ConfigureAwait(false),
-            cancellation).ConfigureAwait(false);
+        return source.IsOk
+            ? await selector(source.Value, cancellation).ConfigureAwait(false)
+            : Result<TResult>.Create.Err(source.Error);
     }
 
     /// <summary>

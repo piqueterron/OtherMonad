@@ -72,7 +72,7 @@ public class MaybeBindShould
         var expected = "test-1";
         Maybe<string> @object = "test";
 
-        var result = await @object.Bind((e, ct) => Task.FromResult<Maybe<string>>($"{e}-1"), CancellationToken.None);
+        var result = await @object.Bind((e, ct) => Task.FromResult<Maybe<string>>($"{e}-1"), TestContext.Current.CancellationToken);
 
         Assert.True(result.HasValue);
         Assert.Equal(expected, result);
@@ -83,7 +83,7 @@ public class MaybeBindShould
     {
         Maybe<string> @object = null;
 
-        var result = await @object.Bind((e, ct) => Task.FromResult<Maybe<string>>($"{e}-1"), CancellationToken.None);
+        var result = await @object.Bind((e, ct) => Task.FromResult<Maybe<string>>($"{e}-1"), TestContext.Current.CancellationToken);
 
         Assert.False(result.HasValue);
         Assert.Equal(Maybe<string>.None, result);
@@ -95,7 +95,7 @@ public class MaybeBindShould
         var expected = "test-1";
         Maybe<string> @object = "test";
 
-        var result = await @object.Bind((e, ct) => Task.FromResult<Maybe<Dummy>>(new Dummy { Value = $"{e}-1" }), CancellationToken.None);
+        var result = await @object.Bind((e, ct) => Task.FromResult<Maybe<Dummy>>(new Dummy { Value = $"{e}-1" }), TestContext.Current.CancellationToken);
 
         Assert.True(result.HasValue);
         Assert.Equal(expected, result.Value.Value);
@@ -106,7 +106,7 @@ public class MaybeBindShould
     {
         Maybe<string> @object = null!;
 
-        var result = await @object.Bind((e, ct) => Task.FromResult<Maybe<Dummy>>(new Dummy { Value = $"{e}-1" }), CancellationToken.None);
+        var result = await @object.Bind((e, ct) => Task.FromResult<Maybe<Dummy>>(new Dummy { Value = $"{e}-1" }), TestContext.Current.CancellationToken);
 
         Assert.False(result.HasValue);
         Assert.Equal(Maybe<Dummy>.None, result);
@@ -117,7 +117,7 @@ public class MaybeBindShould
     {
         Maybe<string> @object = "test";
 
-        var result = await @object.Bind((e, ct) => Task.FromResult(Maybe<Dummy?>.None), CancellationToken.None);
+        var result = await @object.Bind((e, ct) => Task.FromResult(Maybe<Dummy?>.None), TestContext.Current.CancellationToken);
 
         Assert.False(result.HasValue);
         Assert.Equal(Maybe<Dummy?>.None, result);
@@ -144,8 +144,8 @@ public class MaybeBindShould
         var expected = "test-1-1";
         Maybe<string> @object = "test";
 
-        var deferred = @object.BindDefer((e, ct) => Task.FromResult<Maybe<Dummy>>(new Dummy { Value = $"{e}-1" }), CancellationToken.None)
-            .BindDefer((e, ct) => Task.FromResult<Maybe<Dummy>>(new Dummy { Value = $"{e.Value}-1" }), CancellationToken.None);
+        var deferred = @object.BindDefer((e, ct) => Task.FromResult<Maybe<Dummy>>(new Dummy { Value = $"{e}-1" }), TestContext.Current.CancellationToken)
+            .BindDefer((e, ct) => Task.FromResult<Maybe<Dummy>>(new Dummy { Value = $"{e.Value}-1" }), TestContext.Current.CancellationToken);
 
         var result = await deferred();
 
@@ -167,7 +167,7 @@ public class MaybeBindShould
         Maybe<string> @object = "test";
 
         await Assert.ThrowsAsync<ArgumentNullException>(
-            async () => await @object.Bind<string, string>(null!, CancellationToken.None));
+            async () => await @object.Bind<string, string>(null!, TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -184,7 +184,7 @@ public class MaybeBindShould
         Maybe<string> @object = "test";
 
         Assert.Throws<ArgumentNullException>(
-            () => @object.BindDefer<string, string>(null!, CancellationToken.None));
+            () => @object.BindDefer<string, string>(null!, TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -264,7 +264,7 @@ public class MaybeBindShould
     {
         Maybe<string> @object = "test";
 
-        var result = await @object.Bind((e, ct) => Task.FromResult(Maybe<string?>.None), CancellationToken.None);
+        var result = await @object.Bind((e, ct) => Task.FromResult(Maybe<string?>.None), TestContext.Current.CancellationToken);
 
         Assert.False(result.HasValue);
         Assert.Equal(Maybe<string>.None, result);
@@ -287,7 +287,7 @@ public class MaybeBindShould
     {
         Maybe<string> @object = null;
 
-        var deferred = @object.BindDefer((e, ct) => Task.FromResult<Maybe<string>>($"{e}-1"), CancellationToken.None);
+        var deferred = @object.BindDefer((e, ct) => Task.FromResult<Maybe<string>>($"{e}-1"), TestContext.Current.CancellationToken);
         var result = await deferred();
 
         Assert.False(result.HasValue);
@@ -375,7 +375,7 @@ public class MaybeBindShould
         {
             await Task.Delay(10, ct);
             return (Maybe<string>)$"{e}-delayed";
-        }, CancellationToken.None);
+        }, TestContext.Current.CancellationToken);
 
         Assert.True(result.HasValue);
         Assert.Equal(expected, result.Value);
@@ -407,6 +407,22 @@ public class MaybeBindShould
 
         Assert.True(result.HasValue);
         Assert.Equal(expected, result.Value);
+    }
+
+    [Fact]
+    public void GivenNullSourceWhenBindDeferWithDeferredSourceThrowArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(
+            () => ((Deferred<Maybe<int>>)null!).BindDefer(value => (Maybe<int>)value));
+    }
+
+    [Fact]
+    public void GivenNullSourceWhenBindDeferAsyncWithDeferredSourceThrowArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(
+            () => ((DeferredTask<Maybe<int>>)null!).BindDefer(
+                (value, cancellation) => Task.FromResult((Maybe<int>)value),
+                TestContext.Current.CancellationToken));
     }
 
     public class Dummy

@@ -18,9 +18,13 @@ public static partial class Maybe
     /// <param name="select">A function to combine both values.</param>
     /// <param name="defaultValueFactory">A function that produces a default value if combination fails.</param>
     /// <returns>A <see cref="Maybe{TResult}"/> with the combined value, or the result of <paramref name="defaultValueFactory"/> if combination fails.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="select"/> or <paramref name="defaultValueFactory"/> is <see langword="null"/>.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Maybe<TResult> TryCombine<TSource, TCombine, TResult>(this Maybe<TSource> source, Maybe<TCombine> other, Func<TSource, TCombine, TResult> select, Func<TResult> defaultValueFactory)
     {
+        ArgumentNullException.ThrowIfNull(select);
+        ArgumentNullException.ThrowIfNull(defaultValueFactory);
+
         try
         {
             return source.Combine(other, select);
@@ -41,9 +45,12 @@ public static partial class Maybe
     /// <param name="other">The second <see cref="Maybe{TCombine}"/>.</param>
     /// <param name="select">A function to combine both values.</param>
     /// <returns>A <see cref="Maybe{TResult}"/> with the combined value if both inputs have values; otherwise, <see cref="Maybe{TResult}.None"/>.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="select"/> is <see langword="null"/>.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Maybe<TResult> Combine<TSource, TCombine, TResult>(this Maybe<TSource> source, Maybe<TCombine> other, Func<TSource, TCombine, TResult> select)
     {
+        ArgumentNullException.ThrowIfNull(select);
+
         if (!source.HasValue || !other.HasValue)
             return Maybe<TResult>.None;
 

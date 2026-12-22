@@ -11,8 +11,6 @@ public static partial class Result
     /// or returns an Err (failure) otherwise.</para>
     /// <para>When both are Err, the exceptions are aggregated into an <see cref="AggregateException"/>.
     /// When states are mixed, the available exception is propagated.</para>
-    /// <para>Delegates to <see cref="Either.Combine{TSourceLeft,TSourceRight,TOtherLeft,TOtherRight,TLeft,TRight}"/>
-    /// with automatic exception aggregation.</para>
     /// </summary>
     /// <typeparam name="T">The success type of the source.</typeparam>
     /// <typeparam name="TOther">The success type of the other Result.</typeparam>
@@ -29,13 +27,12 @@ public static partial class Result
     {
         ArgumentNullException.ThrowIfNull(selectorOk);
 
-        Either<Exception, TResult> combined = ((Either<Exception, T>)source).Combine(
-            (Either<Exception, TOther>)other,
-            (e1, e2) => e1 is not null && e2 is not null
-                ? new AggregateException(e1, e2)
-                : (Exception)(e1 ?? e2)!,
-            selectorOk);
+        if (source.IsOk && other.IsOk)
+            return Result<TResult>.Create.Ok(selectorOk(source.Value, other.Value));
 
-        return combined;
+        if (source.IsErr && other.IsErr)
+            return Result<TResult>.Create.Err(new AggregateException(source.Error, other.Error));
+
+        return Result<TResult>.Create.Err(source.IsErr ? source.Error : other.Error);
     }
 }

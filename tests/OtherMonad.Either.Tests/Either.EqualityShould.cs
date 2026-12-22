@@ -149,9 +149,10 @@ public class EitherEqualityShould
     public void GivenEitherWhenEqualsSelfReturnTrue()
     {
         var a = Either<Exception, string>.Create.Right("self");
+        var b = a;
 
-        Assert.True(a.Equals(a));
-        Assert.True(a == a);
+        Assert.True(a.Equals(b));
+        Assert.True(a == b);
     }
 
     [Fact]

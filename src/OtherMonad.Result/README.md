@@ -50,7 +50,9 @@ Key members:
 
 - `Match<T, TResult>(this IResult<T>, Func<Exception, TResult> onErr, Func<T, TResult> onOk)`
 - `Match<T, TResult>(this IResult<T>, Func<Exception, CancellationToken, Task<TResult>> onErr, Func<T, CancellationToken, Task<TResult>> onOk, CancellationToken)`
-- `TryMatch<T, TResult>(..., TResult default = default!)` (sync and async)
+- `TryMatch<T, TResult>(this IResult<T>, Func<Exception, TResult> onErr, Func<T, TResult> onOk, TResult default = default!)`
+- `TryMatch<T, TResult>(this Result<T>, Func<Exception, TResult> onErr, Func<T, TResult> onOk, TResult default = default!)` (same behaviour, reads the struct without boxing)
+- `TryMatch<T, TResult>(this IResult<T>, Func<Exception, CancellationToken, Task<TResult>> onErr, Func<T, CancellationToken, Task<TResult>> onOk, TResult default = default!, CancellationToken)`
 
 ```csharp
 using OtherMonad;

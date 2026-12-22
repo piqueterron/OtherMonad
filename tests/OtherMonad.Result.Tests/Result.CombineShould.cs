@@ -18,8 +18,10 @@ public class ResultCombineShould
     [Fact]
     public void GivenTwoResultsErrWhenCombineReturnAggregateException()
     {
-        var a = Result<string>.Create.Err(new Exception("err1"));
-        var b = Result<string>.Create.Err(new Exception("err2"));
+        var firstError = new Exception("err1");
+        var secondError = new Exception("err2");
+        var a = Result<string>.Create.Err(firstError);
+        var b = Result<string>.Create.Err(secondError);
 
         var output = a.Combine(b, (x, y) => x + y);
 
@@ -29,6 +31,8 @@ public class ResultCombineShould
         var agg = (AggregateException)output.Error;
         Assert.Equal("err1", agg.InnerExceptions[0].Message);
         Assert.Equal("err2", agg.InnerExceptions[1].Message);
+        Assert.Same(firstError, agg.InnerExceptions[0]);
+        Assert.Same(secondError, agg.InnerExceptions[1]);
     }
 
     [Fact]
@@ -37,11 +41,17 @@ public class ResultCombineShould
         var error = new Exception("first err");
         var a = Result<string>.Create.Err(error);
         var b = Result<string>.Create.Ok("ok");
+        var selectorInvoked = false;
 
-        var output = a.Combine(b, (x, y) => x + y);
+        var output = a.Combine(b, (x, y) =>
+        {
+            selectorInvoked = true;
+            return x + y;
+        });
 
         Assert.True(output.IsErr);
         Assert.Same(error, output.Error);
+        Assert.False(selectorInvoked);
     }
 
     [Fact]
@@ -50,11 +60,17 @@ public class ResultCombineShould
         var error = new Exception("second err");
         var a = Result<string>.Create.Ok("ok");
         var b = Result<string>.Create.Err(error);
+        var selectorInvoked = false;
 
-        var output = a.Combine(b, (x, y) => x + y);
+        var output = a.Combine(b, (x, y) =>
+        {
+            selectorInvoked = true;
+            return x + y;
+        });
 
         Assert.True(output.IsErr);
         Assert.Same(error, output.Error);
+        Assert.False(selectorInvoked);
     }
 
     [Fact]

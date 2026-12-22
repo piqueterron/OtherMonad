@@ -474,6 +474,46 @@ public class EitherMatchShould
         Assert.Equal(400, resultLeft);
     }
 
+    [Fact]
+    public void GivenRightEitherTypedAsInterfaceWhenTryMatchReturnRightResult()
+    {
+        IEither<string, int> either = Either<string, int>.Create.Right(5);
+
+        var result = either.TryMatch(left => -1, right => right * 2, 0);
+
+        Assert.Equal(10, result);
+    }
+
+    [Fact]
+    public void GivenLeftEitherTypedAsInterfaceWhenTryMatchReturnLeftResult()
+    {
+        IEither<string, int> either = Either<string, int>.Create.Left("error");
+
+        var result = either.TryMatch(left => left.Length, right => right * 2, 0);
+
+        Assert.Equal(5, result);
+    }
+
+    [Fact]
+    public void GivenLeftEitherTypedAsInterfaceWhenTryMatchFunctionThrowsReturnDefault()
+    {
+        IEither<string, int> either = Either<string, int>.Create.Left("error");
+
+        var result = either.TryMatch(left => throw new InvalidOperationException(), right => right * 2, -1);
+
+        Assert.Equal(-1, result);
+    }
+
+    [Fact]
+    public void GivenEitherTypedAsInterfaceWhenTryMatchWithNullFunctionsReturnDefault()
+    {
+        IEither<string, int> either = Either<string, int>.Create.Right(5);
+
+        var result = either.TryMatch(null!, null!, -1);
+
+        Assert.Equal(-1, result);
+    }
+
     public struct DummyStruct
     {
         public int Id { get; set; }

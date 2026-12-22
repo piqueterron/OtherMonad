@@ -313,7 +313,7 @@ public class MaybeMapShould
     {
         var result = new List<Maybe<int>>();
 
-        await foreach (var item in FetchDummyItemsAsync().Map((x, ct) => Task.FromResult(x + 10), CancellationToken.None))
+        await foreach (var item in FetchDummyItemsAsync().Map((x, ct) => Task.FromResult(x + 10), TestContext.Current.CancellationToken))
         {
             result.Add(item);
         }
@@ -371,6 +371,74 @@ public class MaybeMapShould
             e => Assert.Equal("Result: 3", e.Value),
             e => Assert.Equal("Result: 5", e.Value),
             e => Assert.Equal("Result: 7", e.Value));
+    }
+
+    [Fact]
+    public async Task GivenCancellationTokenWhenMapAsyncEnumerablePassTokenToSourceEnumerator()
+    {
+        using var cancellationSource = new CancellationTokenSource();
+        var source = new RecordingAsyncEnumerable();
+
+        await foreach (var _ in source.Map((value, cancellation) => Task.FromResult(value), cancellationSource.Token))
+        {
+        }
+
+        Assert.Equal(cancellationSource.Token, source.CancellationToken);
+    }
+
+    [Fact]
+    public void GivenNullSourceWhenMapDeferWithDeferredSourceThrowArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(
+            () => ((Deferred<Maybe<int>>)null!).MapDefer(value => value));
+    }
+
+    [Fact]
+    public void GivenNullSourceWhenMapDeferAsyncWithDeferredSourceThrowArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(
+            () => ((DeferredTask<Maybe<int>>)null!).MapDefer(
+                (value, cancellation) => Task.FromResult(value),
+                TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void GivenNullSourceWhenMapDeferSequenceThrowArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(
+            () => ((Deferred<IEnumerable<Maybe<int>>>)null!).MapDefer(value => value));
+    }
+
+    [Fact]
+    public void GivenNullSourceWhenMapDeferAsyncSequenceThrowArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(
+            () => ((DeferredTask<IEnumerable<Maybe<int>>>)null!).MapDefer(
+                (value, cancellation) => Task.FromResult(value),
+                TestContext.Current.CancellationToken));
+    }
+
+    private sealed class RecordingAsyncEnumerable : IAsyncEnumerable<Maybe<int>>, IAsyncEnumerator<Maybe<int>>
+    {
+        public CancellationToken CancellationToken { get; private set; }
+
+        public Maybe<int> Current => Maybe<int>.None;
+
+        public IAsyncEnumerator<Maybe<int>> GetAsyncEnumerator(CancellationToken cancellationToken = default)
+        {
+            CancellationToken = cancellationToken;
+            return this;
+        }
+
+        public ValueTask<bool> MoveNextAsync()
+        {
+            return ValueTask.FromResult(false);
+        }
+
+        public ValueTask DisposeAsync()
+        {
+            return ValueTask.CompletedTask;
+        }
     }
 
     public struct DummyStruct

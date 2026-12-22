@@ -34,7 +34,9 @@ Key members:
 
 - `Match<TLeft, TRight, TResult>(this IEither<TLeft, TRight>, Func<TLeft, TResult> left, Func<TRight, TResult> right)`
 - `Match<TLeft, TRight, TResult>(this IEither<TLeft, TRight>, Func<TLeft, CancellationToken, Task<TResult>> left, Func<TRight, CancellationToken, Task<TResult>> right, CancellationToken)`
-- `TryMatch<TLeft, TRight, TResult>(..., TResult default = default!)` (sync and async)
+- `TryMatch<TLeft, TRight, TResult>(this IEither<TLeft, TRight>, Func<TLeft, TResult> left, Func<TRight, TResult> right, TResult default = default!)`
+- `TryMatch<TLeft, TRight, TResult>(this Either<TLeft, TRight>, Func<TLeft, TResult> left, Func<TRight, TResult> right, TResult default = default!)` (same behaviour, reads the struct without boxing)
+- `TryMatch<TLeft, TRight, TResult>(this IEither<TLeft, TRight>, Func<TLeft, CancellationToken, Task<TResult>> left, Func<TRight, CancellationToken, Task<TResult>> right, TResult default = default!, CancellationToken)`
 
 ```csharp
 using OtherMonad;
@@ -133,7 +135,12 @@ Either<string, int> recoveredAsync = await failing.OrElse(async ct =>
 
 ### Combine
 
-- `Combine<TSourceLeft, TSourceRight, TOtherLeft, TOtherRight, TLeft, TRight>(this IEither<TSourceLeft, TSourceRight>, IEither<TOtherLeft, TOtherRight>, Func<TSourceLeft?, TOtherLeft?, TLeft> sel...
+- `Combine<TSourceLeft, TSourceRight, TOtherLeft, TOtherRight, TLeft, TRight>(this Either<TSourceLeft, TSourceRight>, Either<TOtherLeft, TOtherRight>, Func<TSourceLeft?, TOtherLeft?, TLeft> selectorLeft, Func<TSourceRight, TOtherRight, TRight> selectorRight)`
+- `Combine<TSourceLeft, TSourceRight, TOtherLeft, TOtherRight, TLeft, TRight>(this IEither<TSourceLeft, TSourceRight>, IEither<TOtherLeft, TOtherRight>, Func<TSourceLeft?, TOtherLeft?, TLeft> selectorLeft, Func<TSourceRight, TOtherRight, TRight> selectorRight)` for values typed as the interface
+
+When the states are mixed (one `Left` and one `Right`) the result is a `Left` built from
+`selectorLeft`, which receives the available `Left` value and `default` for the missing one
+(`null` for a reference type, `0` for `int`).
 
 ```csharp
 using OtherMonad;

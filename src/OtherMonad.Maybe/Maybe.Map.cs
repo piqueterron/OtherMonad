@@ -98,7 +98,7 @@ public static partial class Maybe
     {
         ArgumentNullException.ThrowIfNull(selector);
 
-        await foreach (var source in sources)
+        await foreach (var source in sources.WithCancellation(cancellation).ConfigureAwait(false))
         {
             yield return await source.Map(selector, cancellation).ConfigureAwait(false);
         }

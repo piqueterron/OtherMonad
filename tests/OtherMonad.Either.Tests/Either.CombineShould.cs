@@ -266,6 +266,74 @@ public class EitherCombineShould
         Assert.Equal("test", result.Right.Text);
     }
 
+    [Fact]
+    public void GivenEithersTypedAsInterfaceWhenCombineReturnCombinedRight()
+    {
+        IEither<string, int> source = Either<string, int>.Create.Right(10);
+        IEither<string, int> other = Either<string, int>.Create.Right(5);
+
+        var result = source.Combine(other, (x, y) => $"{x}; {y}", (x, y) => x + y);
+
+        Assert.True(result.IsRight);
+        Assert.Equal(15, result.Right);
+    }
+
+    [Fact]
+    public void GivenEithersTypedAsInterfaceWhenCombineBothLeftReturnCombinedLeft()
+    {
+        IEither<string, int> source = Either<string, int>.Create.Left("first");
+        IEither<string, int> other = Either<string, int>.Create.Left("second");
+
+        var result = source.Combine(other, (x, y) => $"{x}; {y}", (x, y) => x + y);
+
+        Assert.True(result.IsLeft);
+        Assert.Equal("first; second", result.Left);
+    }
+
+    [Fact]
+    public void GivenLeftAndRightWithValueTypeLeftWhenCombinePassDefaultForMissingLeft()
+    {
+        var source = Either<int, int>.Create.Left(1);
+        var other = Either<int, int>.Create.Right(2);
+        var receivedSourceLeft = -1;
+        var receivedOtherLeft = -1;
+
+        var result = source.Combine(other,
+            (sourceLeft, otherLeft) =>
+            {
+                receivedSourceLeft = sourceLeft;
+                receivedOtherLeft = otherLeft;
+                return sourceLeft + otherLeft;
+            },
+            (sourceRight, otherRight) => sourceRight + otherRight);
+
+        Assert.True(result.IsLeft);
+        Assert.Equal(1, receivedSourceLeft);
+        Assert.Equal(0, receivedOtherLeft);
+    }
+
+    [Fact]
+    public void GivenRightAndLeftWithValueTypeLeftWhenCombinePassDefaultForMissingLeft()
+    {
+        var source = Either<int, int>.Create.Right(1);
+        var other = Either<int, int>.Create.Left(2);
+        var receivedSourceLeft = -1;
+        var receivedOtherLeft = -1;
+
+        var result = source.Combine(other,
+            (sourceLeft, otherLeft) =>
+            {
+                receivedSourceLeft = sourceLeft;
+                receivedOtherLeft = otherLeft;
+                return sourceLeft + otherLeft;
+            },
+            (sourceRight, otherRight) => sourceRight + otherRight);
+
+        Assert.True(result.IsLeft);
+        Assert.Equal(0, receivedSourceLeft);
+        Assert.Equal(2, receivedOtherLeft);
+    }
+
     public struct DummyStruct : IEquatable<DummyStruct>
     {
         public int Id { get; set; }

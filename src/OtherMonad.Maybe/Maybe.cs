@@ -45,7 +45,7 @@ public readonly struct Maybe<TSource> : IEquatable<Maybe<TSource>>
     }
 
     /// <inheritdoc/>
-    public override bool Equals(object obj)
+    public override bool Equals(object? obj)
     {
         return obj is Maybe<TSource> maybe && Equals(maybe);
     }

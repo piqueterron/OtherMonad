@@ -3,7 +3,7 @@
 using OtherMonad;
 
 [Trait("Maybe", "OrElse")]
-public class MaybeIfShould
+public class MaybeOrElseShould
 {
     [Fact]
     public void GivenMaybeOfNoneWhenApplyOrelseReturnDefaultValue()
@@ -318,6 +318,20 @@ public class MaybeIfShould
 
         Assert.True(result.HasValue);
         Assert.Equal(150, result.Value);
+    }
+
+    [Fact]
+    public void GivenNullSourceWhenOrElseDeferWithDeferredSourceThrowArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(
+            () => ((Deferred<Maybe<int>>)null!).OrElseDefer(0));
+    }
+
+    [Fact]
+    public void GivenNullSourceWhenOrElseDeferWithDeferredTaskThrowArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(
+            () => ((DeferredTask<Maybe<int>>)null!).OrElseDefer(0));
     }
 
     public struct DummyStruct : IEquatable<DummyStruct>

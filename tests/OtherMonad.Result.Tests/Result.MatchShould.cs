@@ -162,6 +162,46 @@ public class ResultMatchShould
     }
 
     [Fact]
+    public void GivenOkResultTypedAsInterfaceWhenTryMatchReturnOkResult()
+    {
+        IResult<int> result = Result<int>.Create.Ok(5);
+
+        var output = result.TryMatch(_ => -1, value => value * 2, 0);
+
+        Assert.Equal(10, output);
+    }
+
+    [Fact]
+    public void GivenErrResultTypedAsInterfaceWhenTryMatchReturnErrResult()
+    {
+        IResult<int> result = Result<int>.Create.Err(new Exception("failed"));
+
+        var output = result.TryMatch(error => error.Message.Length, value => value * 2, 0);
+
+        Assert.Equal(6, output);
+    }
+
+    [Fact]
+    public void GivenOkResultTypedAsInterfaceWhenTryMatchFunctionThrowsReturnDefault()
+    {
+        IResult<int> result = Result<int>.Create.Ok(5);
+
+        var output = result.TryMatch(_ => -1, _ => throw new InvalidOperationException("boom"), 42);
+
+        Assert.Equal(42, output);
+    }
+
+    [Fact]
+    public void GivenResultTypedAsInterfaceWhenTryMatchWithNullFunctionsReturnDefault()
+    {
+        IResult<int> result = Result<int>.Create.Ok(5);
+
+        var output = result.TryMatch<int, int>(null!, null!, 42);
+
+        Assert.Equal(42, output);
+    }
+
+    [Fact]
     public async Task GivenNullFunctionsWhenTryMatchAsyncReturnsDefault()
     {
         var result = Result<string>.Create.Ok("test");

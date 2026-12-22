@@ -40,11 +40,9 @@ public static partial class Result
     {
         ArgumentNullException.ThrowIfNull(fallbackFactory);
 
-        Either<Exception, T> result = await ((Either<Exception, T>)source).OrElse(
-            async ct => (Either<Exception, T>)await fallbackFactory(ct).ConfigureAwait(false),
-            cancellation).ConfigureAwait(false);
-
-        return result;
+        return source.IsOk
+            ? source
+            : await fallbackFactory(cancellation).ConfigureAwait(false);
     }
 
     /// <summary>

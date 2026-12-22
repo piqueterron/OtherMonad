@@ -277,6 +277,20 @@ public class MaybeMatchShould
         Assert.Equal("has value", result);
     }
 
+    [Fact]
+    public void GivenNullSourceWhenMatchDeferredThrowArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(
+            () => ((Deferred<Maybe<int>>)null!).Match(value => value, () => 0));
+    }
+
+    [Fact]
+    public async Task GivenNullSourceWhenMatchDeferredTaskThrowArgumentNullException()
+    {
+        await Assert.ThrowsAsync<ArgumentNullException>(
+            async () => await ((DeferredTask<Maybe<int>>)null!).Match(value => value, () => 0));
+    }
+
     public struct DummyStruct
     {
         public int Id { get; set; }

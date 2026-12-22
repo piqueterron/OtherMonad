@@ -35,7 +35,7 @@ public static partial class Maybe
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static async Task<Maybe<TSource>> OrElse<TSource>(this Task<Maybe<TSource>> source, TSource @default)
     {
-        var maybe = await source;
+        var maybe = await source.ConfigureAwait(false);
 
         return maybe.OrElse(@default);
     }
